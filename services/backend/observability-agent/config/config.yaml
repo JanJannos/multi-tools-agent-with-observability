@@ -1,0 +1,9 @@
+port: 3000
+agentServiceUrl: http://localhost:3001
+ollamaBaseUrl: http://localhost:11434
+ollamaModels:
+  - qwen2.5:3b
+postgresUrl: postgresql://agent:agent@localhost:5432/agentdb
+redisUrl: redis://localhost:6379
+corsOrigin: http://localhost:4001
+shutdownTimeoutMs: 15000

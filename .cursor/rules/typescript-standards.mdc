@@ -1,0 +1,38 @@
+---
+description: TypeScript and ESM coding standards
+globs: **/*.ts
+alwaysApply: false
+---
+
+# TypeScript Standards
+
+- Always write in **TypeScript** with **ESM** (`import`/`export`) — never CommonJS (`require`).
+- **Never** use `.js` extensions in TypeScript import paths (e.g. `from './foo'` not `from './foo.js'`).
+- All services and `core/` must be built with **Webpack** to a **single** output file (`dist/bundle.js`).
+- Webpack configuration lives in `tooling/webpack/*.ts` only — no `.cjs`, `.js`, or `.sh` script files.
+- Always use **arrow functions** and closures where applicable — avoid `function` keyword declarations.
+- Constant values belong in a `constants.ts` file (or `app/constants/`).
+- Configuration values belong in `services/backend/{service}/config/config.yaml` or `services/langgraph/{service}/config/config.yaml` only — no TypeScript in microservice `config/` folders.
+- Load config via `createServiceConfig(import.meta.url)` from `@acmecreditai/core`.
+
+## Examples
+
+```typescript
+// ❌ BAD
+const express = require('express');
+function getUsers() { ... }
+
+// ✅ GOOD
+import express from 'express';
+const getUsers = async (): Promise<User[]> => { ... };
+```
+
+```typescript
+// ❌ BAD — magic string inline
+const port = 3000;
+
+// ✅ GOOD — from config.yaml via core loader
+import { createServiceConfig } from '@acmecreditai/core';
+const config = createServiceConfig(import.meta.url);
+const port = config.port;
+```

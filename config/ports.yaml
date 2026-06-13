@@ -1,0 +1,17 @@
+# Single source of truth for all service ports.
+# Change a value here — every service picks it up automatically.
+# docker-compose.yml x-ports section must match these values.
+
+frontend:
+  app-launcher: 4000
+  agent-console: 4001
+  health-dashboard: 4002
+  task-history: 4003
+
+backend:
+  observability-agent: 3000
+  agent-service: 3001
+
+tools:
+  redis-commander: 8081
+  pgweb: 8082

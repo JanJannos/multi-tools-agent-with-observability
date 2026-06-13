@@ -1,0 +1,12 @@
+redis:
+  url: redis://localhost:6379
+
+postgres:
+  url: postgresql://agent:agent@localhost:5432/agentdb
+
+services:
+  backendUrl: http://localhost:3000
+  agentConsoleUrl: http://localhost:4001
+  agentServiceUrl: http://localhost:3001
+  searxngUrl: http://localhost:8080
+  ollamaDockerUrl: http://ollama:11434

@@ -1,0 +1,57 @@
+ollama:
+  chatPath: /api/chat
+  keepAlive: -1
+  timeoutMs: 40000
+  primeTimeoutMs: 120000
+  defaultModels:
+    - qwen2.5:3b
+  defaults:
+    numPredict: 24
+    numCtx: 256
+    temperature: 0
+  route:
+    numPredict: 64
+    numCtx: 320
+    topK: 1
+    topP: 0.1
+  reply:
+    numPredict: 64
+    numCtx: 512
+    topK: 5
+    topP: 0.8
+  react:
+    numPredict: 256
+    numCtx: 2048
+  synthesize:
+    numPredict: 256
+    numCtx: 1024
+
+cloud:
+  timeoutMs: 15000
+  healthTimeoutMs: 5000
+  groq:
+    apiUrl: https://api.groq.com/openai/v1/chat/completions
+    healthUrl: https://api.groq.com/openai/v1/models
+    defaultModel: llama-3.3-70b-versatile
+    timeoutMs: 15000
+    maxRequestsPerMinute: 50
+    defaultMaxTokens: 64
+    temperature: 0
+    retryAfterMaxS: 10
+  anthropic:
+    apiUrl: https://api.anthropic.com/v1/messages
+    healthUrl: https://api.anthropic.com/v1/models
+    version: "2023-06-01"
+    defaultModel: claude-haiku-4-5-20251001
+    timeoutMs: 15000
+    defaultMaxTokens: 1024
+  openai:
+    apiUrl: https://api.openai.com/v1/chat/completions
+    healthUrl: https://api.openai.com/v1/models
+    defaultModel: gpt-4o-mini
+    timeoutMs: 15000
+    defaultMaxTokens: 1024
+    temperature: 0
+
+synthesis:
+  maxObservationChars: 2500

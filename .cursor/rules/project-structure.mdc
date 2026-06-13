@@ -1,0 +1,55 @@
+---
+description: Project layout, folder conventions, and tooling
+alwaysApply: true
+---
+
+# Project Structure
+
+## Folder Layout
+
+```
+distributed-payments-system/
+├── core/                 # @payments-system/core — databases/, brokers/, cache/, framework/
+├── services/
+│   ├── backend/          # Node microservices (observability-agent, …)
+│   │   └── *-service/    # app/, config/, Dockerfile, dist/bundle.js
+│   ├── langgraph/        # LangGraph agent microservices
+│   │   └── *-service/    # app/, config/, Dockerfile, dist/bundle.js
+│   └── frontend/         # React apps (dashboard, api-console) — each outputs dist/bundle.js
+├── config/
+│   └── runtime.yaml      # single INMEMORY flag for all backend services
+├── docs/
+├── tests/                # integration + e2e (*.spec.ts)
+├── tooling/
+│   ├── webpack/          # TypeScript webpack configs only
+│   └── docker/
+├── docker-compose.yml
+└── README.md
+```
+
+## Rules
+
+- All source code lives in `app/`, never `src/` (backend microservices).
+- Frontend apps use `src/` (Webpack/React).
+- Every microservice under `services/backend/*/app/` or `services/langgraph/*/app/` must use:
+  - `controllers/` — HTTP handlers (request/response only)
+  - `routes/` — Express routers wiring paths to controllers
+  - `services/` — business logic, Kafka consumers, DB operations
+  - `server.ts` — `*App extends BaseApp`, wires HTTP/gRPC/consumers, exports `createApp()` for tests
+  - `config/config.yaml` — all service constants (ports, RAG, thresholds, kafka topics); **no TypeScript in `config/`**
+  - Load config via `createServiceConfig(import.meta.url)` from `@acmecreditai/core` (single loader in core)
+- SQL table names must be descriptive and reflect actual purpose — no generic names like `data` or `items`.
+- Use **Webpack** as the bundler; every service (backend, frontend, core) outputs **one** JS file (`dist/bundle.js`).
+- Tests live in `tests/` and are named `*.spec.ts`.
+
+## package.json scripts
+
+```json
+{
+  "scripts": {
+    "start": "node dist/bundle.js",
+    "build": "webpack --config ../../../tooling/webpack/*.webpack.config.ts",
+    "test": "vitest run"
+  }
+}
+```

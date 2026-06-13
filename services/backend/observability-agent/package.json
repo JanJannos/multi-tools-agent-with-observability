@@ -1,0 +1,17 @@
+{
+  "name": "observability-agent-service",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "webpack --config ../../../tooling/webpack/observability-agent.webpack.config.ts",
+    "start": "node dist/bundle.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@observability-agent/core": "*",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21"
+  }
+}

@@ -1,0 +1,7 @@
+# Global UI configuration — applies to all frontend apps.
+# Change a value here — every app picks it up automatically.
+
+theme: dark            # Default theme: light | dark. User can toggle in-app.
+themeStorageKey: theme # localStorage key used to persist the user's theme choice.
+fetchTimeoutMs: 10000  # Timeout (ms) for frontend-server → backend API calls.
+taskDeadlineMs: 40000  # How long the React client polls for a task result (ms). 40s covers local LLM on CPU.

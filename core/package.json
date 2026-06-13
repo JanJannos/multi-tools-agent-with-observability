@@ -1,0 +1,36 @@
+{
+  "name": "@observability-agent/core",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "dist/bundle.js",
+  "types": "index.ts",
+  "exports": {
+    ".": {
+      "types": "./index.ts",
+      "import": "./dist/bundle.js"
+    },
+    "./client": {
+      "types": "./client/index.ts",
+      "import": "./client/index.ts"
+    }
+  },
+  "scripts": {
+    "build": "webpack --config ../tooling/webpack/core.webpack.config.ts",
+    "start": "node dist/bundle.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "dotenv": "^16.4.7",
+    "ioredis": "^5.4.2",
+    "better-sqlite3": "^11.7.0",
+    "pg": "^8.13.1",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^0.3.20",
+    "yaml": "^2.6.1"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/pg": "^8.11.10"
+  }
+}

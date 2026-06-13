@@ -1,0 +1,20 @@
+port: 3001
+ollamaBaseUrl: http://localhost:11434
+ollamaModels:
+  - qwen2.5:3b
+ollamaTimeoutMs: 40000
+postgresUrl: postgresql://agent:agent@localhost:5432/agentdb
+redisUrl: redis://localhost:6379
+sqlitePath: data/product_catalog.sqlite
+maxAgentSteps: 4
+groqMaxRequestsPerMinute: 50
+groqTimeoutMs: 15000
+anthropicTimeoutMs: 15000
+openaiTimeoutMs: 15000
+shutdownTimeoutMs: 15000
+ollamaRouteNumCtx: 320
+ollamaRouteNumPredict: 64
+ollamaReplyNumCtx: 512
+ollamaReplyNumPredict: 64
+ollamaSynthesizeNumCtx: 256
+ollamaSynthesizeNumPredict: 48

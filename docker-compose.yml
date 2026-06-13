@@ -1,0 +1,297 @@
+# ──────────────────────────────────────────────────────────────────────
+# PORT DEFINITIONS — change here only (must match config/ports.yaml)
+# ──────────────────────────────────────────────────────────────────────
+x-ports:
+  app-launcher:     &PORT_APP_LAUNCHER     4000
+  agent-console:    &PORT_AGENT_CONSOLE    4001
+  health-dashboard: &PORT_HEALTH_DASHBOARD 4002
+  task-history:     &PORT_TASK_HISTORY     4003
+
+services:
+
+  # ──────────────────────────────────────────────
+  # BACKEND
+  # ──────────────────────────────────────────────
+
+  observability-agent-service:
+    build:
+      context: .
+      dockerfile: services/backend/observability-agent/Dockerfile
+      target: dev
+    ports:
+      - "3000:3000"
+    env_file: .env
+    environment:
+      PORT: 3000
+      AGENT_SERVICE_URL: http://agent-service:3001
+      OLLAMA_BASE_URL: http://ollama:11434
+      POSTGRES_URL: postgresql://agent:agent@postgres:5432/agentdb
+      REDIS_URL: redis://redis:6379
+      CORS_ORIGIN: http://localhost:4001
+    depends_on:
+      agent-service:
+        condition: service_healthy
+    volumes:
+      - ./core:/app/core
+      - ./services/backend/observability-agent/app:/app/services/backend/observability-agent/app
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  agent-service:
+    build:
+      context: .
+      dockerfile: services/langgraph/agent-service/Dockerfile
+      target: dev
+    env_file: .env
+    environment:
+      PORT: 3001
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODELS: ${OLLAMA_MODELS:-qwen2.5:3b}
+      OLLAMA_TIMEOUT_MS: ${OLLAMA_TIMEOUT_MS:-10000}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-4-5-20251001}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      SEARXNG_URL: http://searxng:8080
+      POSTGRES_URL: postgresql://agent:agent@postgres:5432/agentdb
+      REDIS_URL: redis://redis:6379
+      SQLITE_PATH: /app/data/product_catalog.sqlite
+    depends_on:
+      ollama:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data
+      - ./core:/app/core
+      - ./services/langgraph/agent-service/app:/app/services/langgraph/agent-service/app
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3001/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
+    restart: unless-stopped
+
+  # ──────────────────────────────────────────────
+  # FRONTEND
+  # ──────────────────────────────────────────────
+
+  app-launcher-service:
+    build:
+      context: .
+      dockerfile: services/frontend/app-launcher/Dockerfile
+      target: dev
+    ports:
+      - target: *PORT_APP_LAUNCHER
+        published: *PORT_APP_LAUNCHER
+    environment:
+      PORT: *PORT_APP_LAUNCHER
+    volumes:
+      - ./services/frontend/app-launcher/src:/app/services/frontend/app-launcher/src
+      - ./services/frontend/app-launcher/app:/app/services/frontend/app-launcher/app
+    restart: unless-stopped
+
+  agent-console-service:
+    build:
+      context: .
+      dockerfile: services/frontend/agent-console/Dockerfile
+      target: dev
+    ports:
+      - target: *PORT_AGENT_CONSOLE
+        published: *PORT_AGENT_CONSOLE
+    environment:
+      PORT: *PORT_AGENT_CONSOLE
+      STATIC_DIST: /app/services/frontend/agent-console/dist
+    depends_on:
+      observability-agent-service:
+        condition: service_started
+    volumes:
+      - ./core:/app/core
+      - ./services/frontend/agent-console/src:/app/services/frontend/agent-console/src
+    restart: unless-stopped
+
+  health-dashboard-service:
+    build:
+      context: .
+      dockerfile: services/frontend/health-dashboard/Dockerfile
+      target: dev
+    ports:
+      - target: *PORT_HEALTH_DASHBOARD
+        published: *PORT_HEALTH_DASHBOARD
+    environment:
+      PORT: *PORT_HEALTH_DASHBOARD
+      BACKEND_URL: http://observability-agent-service:3000
+      AGENT_CONSOLE_URL: http://agent-console-service:4001
+      REDIS_URL: redis://redis:6379
+      POSTGRES_URL: postgresql://agent:agent@postgres:5432/agentdb
+    depends_on:
+      - observability-agent-service
+      - agent-console-service
+    volumes:
+      - ./core:/app/core
+      - ./services/frontend/health-dashboard/src:/app/services/frontend/health-dashboard/src
+      - ./services/frontend/health-dashboard/app:/app/services/frontend/health-dashboard/app
+    restart: unless-stopped
+
+  task-history-service:
+    build:
+      context: .
+      dockerfile: services/frontend/task-history/Dockerfile
+      target: dev
+    ports:
+      - target: *PORT_TASK_HISTORY
+        published: *PORT_TASK_HISTORY
+    environment:
+      PORT: *PORT_TASK_HISTORY
+      BACKEND_URL: http://observability-agent-service:3000
+    depends_on:
+      - observability-agent-service
+    volumes:
+      - ./services/frontend/task-history/src:/app/services/frontend/task-history/src
+      - ./services/frontend/task-history/app:/app/services/frontend/task-history/app
+    restart: unless-stopped
+
+  # ──────────────────────────────────────────────
+  # INFRASTRUCTURE
+  # ──────────────────────────────────────────────
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    environment:
+      OLLAMA_MODELS: ${OLLAMA_MODELS:-qwen2.5:3b}
+      OLLAMA_KEEP_ALIVE: "-1"
+    volumes:
+      - ollama_models:/root/.ollama
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "for m in $(echo $$OLLAMA_MODELS | tr ',' ' '); do ollama ps | grep -Fq \"$$m\" || exit 1; done",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 40
+      start_period: 600s
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        ollama serve &
+        OLLAMA_PID=$$!
+        until ollama list >/dev/null 2>&1; do sleep 1; done
+        for m in $$(echo "$$OLLAMA_MODELS" | tr ',' ' '); do
+          m=$$(echo "$$m" | tr -d ' ')
+          [ -z "$$m" ] && continue
+          ollama list | grep -Fq "$$m" || ollama pull "$$m"
+          ollama ps | grep -Fq "$$m" || ollama run "$$m" "." </dev/null
+        done
+        echo "ollama ready"
+        wait "$$OLLAMA_PID"
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: agent
+      POSTGRES_DB: agentdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./core/databases/migrations.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent -d agentdb"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  searxng:
+    image: searxng/searxng:latest
+    ports:
+      - "8080:8080"
+    environment:
+      SEARXNG_SECRET_KEY: "observability-agent-secret"
+      SEARXNG_SETTINGS_PATH: /etc/searxng
+    volumes:
+      - ./config/searxng:/etc/searxng
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    ports:
+      - "8081:8081"
+    environment:
+      REDIS_HOSTS: "local:redis:6379"
+      HTTP_USER: ""
+      HTTP_PASSWORD: ""
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  pgweb:
+    image: sosedoff/pgweb:latest
+    ports:
+      - "8082:8081"
+    environment:
+      DATABASE_URL: postgresql://agent:agent@postgres:5432/agentdb?sslmode=disable
+    command: ["--bind=0.0.0.0", "--listen=8081", "--url=postgresql://agent:agent@postgres:5432/agentdb?sslmode=disable"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  ollama_models:
+  pg_data:
+  redis_data:
+
+# ──────────────────────────────────────────────
+# ENDPOINTS
+# ──────────────────────────────────────────────
+#
+#  FRONTEND
+#  - Dev Portal:        http://localhost:4000
+#  - Agent Console:     http://localhost:4001
+#  - Health Dashboard:  http://localhost:4002
+#  - Task History:      http://localhost:4003
+#
+#  BACKEND
+#  - API Gateway:       http://localhost:3000
+#  - Agent Service:     internal only (docker network, no host port)
+#
+#  INFRASTRUCTURE
+#  - Ollama:            http://localhost:11434
+#  - PostgreSQL:        localhost:5432  (user: agent / pass: agent / db: agentdb)
+#  - Redis:             localhost:6379
+#
+#  DB CLIENTS (zero-login, auto-connect)
+#  - Redis Commander:   http://localhost:8081
+#  - pgweb:             http://localhost:8082

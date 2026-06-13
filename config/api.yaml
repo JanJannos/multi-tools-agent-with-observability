@@ -1,0 +1,16 @@
+redis:
+  keysMaxSubset: 300
+  listMaxRange: 99
+  zsetMaxRange: 99
+  maxRetriesPerRequest: 1
+
+pg:
+  defaultLimit: 50
+  maxLimit: 200
+  defaultOffset: 0
+
+server:
+  shutdownTimeoutMs: 15000
+
+polling:
+  taskPollIntervalMs: 250

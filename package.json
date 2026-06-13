@@ -1,0 +1,35 @@
+{
+  "name": "multi-tools-observability-agent",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "core",
+    "services/frontend/core",
+    "services/backend/observability-agent",
+    "services/langgraph/agent-service",
+    "services/frontend/agent-console",
+    "services/frontend/health-dashboard",
+    "services/frontend/app-launcher",
+    "services/frontend/task-history"
+  ],
+  "scripts": {
+    "build": "npm run build -w @observability-agent/core && npm run build -w agent-service && npm run build -w observability-agent-service && npm run build -w agent-console && npm run build -w health-dashboard && npm run build -w app-launcher && npm run build -w task-history",
+    "build:core": "npm run build -w @observability-agent/core",
+    "start": "concurrently -n gateway,agent,ui -c blue,green,magenta \"npm run start -w observability-agent-service\" \"npm run start -w agent-service\" \"npm run start -w agent-console\"",
+    "test": "vitest run",
+    "test:e2e": "vitest run tests/e2e"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "concurrently": "^9.1.0",
+    "convert-units": "^2.3.4",
+    "esbuild-register": "^3.6.0",
+    "mathjs": "^13.2.3",
+    "ts-loader": "^9.5.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8",
+    "webpack": "^5.97.1",
+    "webpack-cli": "^5.1.4"
+  }
+}

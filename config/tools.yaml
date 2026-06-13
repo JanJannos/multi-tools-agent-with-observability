@@ -1,0 +1,20 @@
+calculator:
+  apiUrl: https://api.mathjs.org/v4/
+  cacheTtlSec: ~
+
+unitConverter:
+  apiUrl: https://unitfyi.com/api/convert/
+  cacheTtlSec: ~
+
+weather:
+  baseUrl: https://wttr.in
+  cacheTtlSec: 600
+
+webSearch:
+  baseUrl: http://localhost:8080
+  cacheTtlSec: 300
+  resultLimit: 3
+  maxChars: 2000
+
+databaseQuery:
+  cacheTtlSec: 60

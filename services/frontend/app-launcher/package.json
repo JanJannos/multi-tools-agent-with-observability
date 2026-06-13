@@ -1,0 +1,27 @@
+{
+  "name": "app-launcher",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "webpack --config ../../../tooling/webpack/app-launcher.webpack.config.ts && webpack --config ../../../tooling/webpack/app-launcher-server.webpack.config.ts",
+    "start": "node dist/server/bundle.js"
+  },
+  "dependencies": {
+    "@observability-agent/frontend-core": "*",
+    "express": "^4.21.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "css-loader": "^7.1.2",
+    "html-webpack-plugin": "^5.6.3",
+    "style-loader": "^4.0.0",
+    "ts-loader": "^9.5.1",
+    "typescript": "^5.7.2",
+    "webpack": "^5.97.1",
+    "webpack-cli": "^5.1.4"
+  }
+}
