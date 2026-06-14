@@ -608,35 +608,48 @@ body::before {
 
 .resize-handle {
   flex-shrink: 0;
-  height: 5px;
-  background: var(--border);
+  height: 12px;
+  background: transparent;
   cursor: row-resize;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s;
   position: relative;
   z-index: 5;
 }
 
-.resize-handle:hover,
-.resize-handle:active {
-  background: rgba(99, 102, 241, 0.5);
+.resize-handle::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--border);
+  transform: translateY(-50%);
+  transition: background 0.15s;
+}
+
+.resize-handle:hover::before,
+.resize-handle:active::before {
+  background: #6366f1;
 }
 
 .resize-handle__grip {
-  width: 36px;
-  height: 3px;
-  border-radius: 3px;
-  background: var(--border-mid);
+  width: 32px;
+  height: 6px;
+  border-radius: 999px;
+  background: #c7d2fe;
   pointer-events: none;
+  position: relative;
+  z-index: 1;
   transition: background 0.15s, width 0.15s;
 }
 
 .resize-handle:hover .resize-handle__grip,
 .resize-handle:active .resize-handle__grip {
   background: #818cf8;
-  width: 52px;
+  width: 40px;
 }
 
 /* ─── PIPELINE ZONE ───────────────────────────────────────────────── */
